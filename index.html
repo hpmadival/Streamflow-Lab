@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Streamflow Lab</title>
+  <meta name="description" content="Streamflow Lab: upload daily streamflow and get flow duration curves, baseflow, recession, flood frequency, low flows, droughts, signatures and trend tests in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M2 22 C7 22 8 8 12 8 C16 8 15 18 19 18 C22 18 23 13 26 13 C28 13 29 15 30 15%27 fill=%27none%27 stroke=%27%23257de0%27 stroke-width=%273%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="js/stats.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30"><path d="M2 22 C7 22 8 8 12 8 C16 8 15 18 19 18 C22 18 23 13 26 13 C28 13 29 15 30 15" fill="none" stroke="#257de0" stroke-width="2.4" stroke-linecap="round"/><path d="M2 27 H30" stroke="#9dc8f7" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Streamflow Lab</div>
+        <div class="brand-sub">Bring your flow data, get every analysis</div>
+      </div>
+    </div>
+    <nav id="steps" aria-label="Steps"></nav>
+    <div class="side-foot">
+      <div id="dataset-chip" class="dataset-chip hidden"></div>
+      <p>Your data never leaves your computer. Everything is calculated in this browser tab.</p>
+      <p><a href="https://hpmadival.github.io" target="_blank" rel="noopener">More hydrology tools</a></p>
+    </div>
+  </aside>
+  <main>
+    <div id="main"></div>
+    <footer class="footer">
+      Streamflow Lab, made by Harshit Prakash Madival. Free and open source (MIT licence).
+      Check every result against a plot of your data before you use it in a report.
+    </footer>
+  </main>
+  <div id="offscreen" aria-hidden="true"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+</body>
+</html>
