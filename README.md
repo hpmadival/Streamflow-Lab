@@ -24,10 +24,10 @@ By default the app uses the Indian water year (June to May), which you can chang
 
 ## How to put it on GitHub Pages
 
-1. Create a new public repository called `streamflow-lab` on GitHub.
+1. Create a new public repository called `Streamflow-Lab` on GitHub.
 2. Upload every file and folder from this folder to it: `index.html`, `css`, `js`, `README.md`, `LICENSE` and `.nojekyll`.
 3. In the repository, open **Settings → Pages**. Under **Source**, choose **Deploy from a branch**, then pick the `main` branch and the `/ (root)` folder. Save.
-4. After a minute or two, the app is live at `https://hpmadival.github.io/streamflow-lab/`.
+4. After a minute or two, the app is live at `https://hpmadival.github.io/Streamflow-Lab/`.
 
 There is no build step. To try it on your own computer, open a terminal in this folder, run `python -m http.server`, then open `http://localhost:8000`.
 
