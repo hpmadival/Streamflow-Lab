@@ -145,6 +145,33 @@
   }
   function wireNext(root) { root.querySelectorAll('[data-next]').forEach(b => b.onclick = () => go(b.dataset.next)); }
 
+  /* ================= hand-over to and from Hydro Gap Fill (same website, so the browser can pass the data) ================= */
+  const HANDOFF_OUT = 'hpm.handoff.toGapFill', HANDOFF_IN = 'hpm.handoff.toStreamflowLab';
+  function sendToGapFill() {
+    const s = S.series, r = v => ok(v) ? v : '';
+    const head = ['Date', `Flow (${U()})`, ...(s.p ? ['Rainfall (mm)'] : [])];
+    const rows = S.dates.map((d, i) => [d, r(s.q[i]), ...(s.p ? [r(s.p[i])] : [])]);
+    const csv = [head, ...rows].map(x => x.join(',')).join('\n');
+    try { localStorage.setItem(HANDOFF_OUT, JSON.stringify({ from: 'Streamflow Lab', name: S.name, csv, unit: U(), area: area(), at: Date.now() })); }
+    catch (e) { toast('Your browser blocked the hand-over. Download the daily data CSV and load it in Hydro Gap Fill instead.', 6000); return; }
+    window.open(GAP_FILL_URL + '?from=streamflow-lab', '_blank', 'noopener');
+  }
+  function receiveFromGapFill() {
+    try {
+      if (!/from=hydro-gap-fill/.test(location.search)) return;
+      const msg = JSON.parse(localStorage.getItem(HANDOFF_IN) || 'null');
+      if (!msg || !msg.csv) return;
+      localStorage.removeItem(HANDOFF_IN);
+      history.replaceState(null, '', location.pathname);
+      S.file = { name: msg.name || 'Filled record', sheets: { Data: parseCSV(msg.csv) }, sheet: 'Data' };
+      guessColumns();
+      S.settings.dateOrder = 'ymd';
+      if (msg.area > 0) S.settings.area = String(msg.area);
+      if (/mm/.test(msg.unit || '') && !/m³|m3/.test(msg.unit || '')) S.settings.unit = 'mmd';
+      setTimeout(() => toast('Filled record received from Hydro Gap Fill. Check the columns, then press “Use this data”.', 7000), 300);
+    } catch (e) { console.error(e); }
+  }
+
   /* ================= STEP 1: LOAD ================= */
   function parseCSV(text) {
     text = text.replace(/^﻿/, '');
@@ -372,7 +399,8 @@
         ${s.duplicates ? card('Repeated dates', fmt(s.duplicates), 'values were averaged', true) : ''}
         ${s.unreadDates ? card('Unreadable dates', fmt(s.unreadDates), 'those rows were skipped', true) : ''}
       </div>
-      ${qc.missing > 0 ? `<div class="note warn">This record has ${fmt(qc.missing)} missing days. You can carry on, since every step here works around gaps. If you want a gap-free record, fill it with statistical methods in <a href="${GAP_FILL_URL}" target="_blank" rel="noopener"><b>Hydro Gap Fill</b></a>, then load the filled file here.</div>` : `<div class="note good">No missing days. The record is complete.</div>`}
+      ${qc.missing > 0 ? `<div class="note warn">This record has ${fmt(qc.missing)} missing days. You can carry on, since every step here works around gaps. If you want a gap-free record, fill it in <a href="${GAP_FILL_URL}" target="_blank" rel="noopener"><b>Hydro Gap Fill</b></a>: it tests many fill methods on your record and sends the filled record back here.
+        <div class="btn-row" style="margin:8px 0 2px"><button class="btn secondary" id="to-gapfill">Send this record to Hydro Gap Fill →</button></div></div>` : `<div class="note good">No missing days. The record is complete.</div>`}
       <h2>Where the data is</h2>
       <div class="plot" id="p-avail"></div>
       <p class="caption">Each cell is one month. Dark blue means the month is complete; light or grey cells have missing days.</p>
@@ -405,6 +433,7 @@
     if (qc.flats.length) tb.push(`<h2>Flat runs</h2>` + table(['Start', 'End', 'Days', `Repeated value (${U()})`], qc.flats.map(x => [SF.fmtDay(x.start), SF.fmtDay(x.end), x.days, fmt(x.value)])));
     if (qc.spikes.length) tb.push(`<h2>Possible spikes</h2>` + table(['Date', `Flow (${U()})`, 'Day before', 'Day after'], qc.spikes.map(x => [SF.fmtDay(x.day), fmt(x.value), fmt(x.before), fmt(x.after)])));
     $('#qc-tables', root).innerHTML = tb.join('');
+    const tg = $('#to-gapfill', root); if (tg) tg.onclick = sendToGapFill;
     wireNext(root);
   }
 
@@ -1004,6 +1033,6 @@
   const RENDER = { load: renderLoad, check: renderCheck, look: renderLook, fdc: renderFDC, baseflow: renderBaseflow, recession: renderRecession, floods: renderFloods, low: renderLow, signatures: renderSignatures, trends: renderTrends, download: renderDownload };
 
 
-  window.addEventListener('DOMContentLoaded', () => go('load'));
-  if (document.readyState !== 'loading') go('load');
+  window.addEventListener('DOMContentLoaded', () => { receiveFromGapFill(); go('load'); });
+  if (document.readyState !== 'loading') { receiveFromGapFill(); go('load'); }
 })();
